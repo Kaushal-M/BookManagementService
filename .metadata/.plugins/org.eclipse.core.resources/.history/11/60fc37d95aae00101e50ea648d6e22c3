@@ -1,0 +1,5 @@
+package com.example.demo.bookdto;
+
+public class Book {
+
+}

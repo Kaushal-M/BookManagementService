@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.model.Book;
 import com.example.demo.service.BookService;
+import com.example.demo.service.S3Service;
 
 @RestController
 public class BookController {
@@ -21,11 +23,31 @@ public class BookController {
 	@Autowired
 	BookService bookService;
 	
+	@Autowired
+	S3Service s3Service;
+	
 	
 	@PostMapping("/book/addbook")
-	public ResponseEntity<Book> addbook(@RequestBody Book book)
-	{
-		return new ResponseEntity<Book>(bookService.addBook(book), HttpStatus.CREATED);
+	public ResponseEntity<Book> addbook( @RequestParam("isbn") long isbn,
+            @RequestParam("title") String title,
+            @RequestParam("author") String author,
+            @RequestParam("quantity") long quantity,
+            @RequestParam(value = "image", required = false) MultipartFile imageFile
+    )
+	{	
+		try {
+			String imageUrl=null;
+			 if (imageFile != null && !imageFile.isEmpty()) {
+	                String fileName = isbn + "_" + imageFile.getOriginalFilename();
+	                imageUrl = s3Service.uploadFile(imageFile, fileName);
+	            }
+			 Book book = new Book(isbn, title, author, imageUrl, quantity);
+			 return new ResponseEntity<Book>(bookService.addBook(book), HttpStatus.CREATED);
+		}catch (Exception e) {
+			// TODO: handle exception
+			return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		
 	}
 	
 	@PutMapping("/book/updatebook")

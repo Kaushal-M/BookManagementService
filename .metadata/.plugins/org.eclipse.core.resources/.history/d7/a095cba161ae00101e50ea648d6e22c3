@@ -1,0 +1,30 @@
+package com.example.demo;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.model.Borrowing;
+import com.example.demo.service.BorrowingService;
+
+@RestController
+public class BorrowingController {
+	
+	@Autowired
+	BorrowingService borrowingService;
+	
+	@PostMapping("/borrowing/getbook")
+	public ResponseEntity<Borrowing> borrowBook(@RequestBody Borrowing borrowing)
+	{
+		try {
+			return new ResponseEntity<Borrowing>(borrowingService.borrowBook(borrowing),HttpStatus.OK);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			return new ResponseEntity<Borrowing>(HttpStatus.BAD_REQUEST);
+		}
+	}
+
+}

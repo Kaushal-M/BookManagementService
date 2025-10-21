@@ -1,0 +1,22 @@
+package com.example.demo.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+
+public class Book {
+
+	@Id
+	long isbn;
+	
+	@Column(nullable=false)
+	String title;
+	
+	@Column(nullable=false)
+	String author;
+	
+	
+	String image;
+	
+	@Column(nullable=false)
+	long quantity;
+}
